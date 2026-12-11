@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
@@ -19,8 +20,11 @@ function satarkPrecachePlugin() {
         .map((f) => `"./assets/${f}"`)
         .join(",\n  ");
 
+      const buildId = crypto.createHash("sha256").update(assetFiles).digest("hex").slice(0, 8);
       const swSrc = fs.readFileSync(swPath, "utf8");
-      const updated = swSrc.replace("/* __PRECACHE_ASSETS__ */", assetFiles);
+      const updated = swSrc
+        .replace("__BUILD_ID__", buildId)
+        .replace("/* __PRECACHE_ASSETS__ */", assetFiles);
       fs.writeFileSync(swPath, updated, "utf8");
     },
   };

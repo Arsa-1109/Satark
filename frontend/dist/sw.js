@@ -1,4 +1,4 @@
-const CACHE_NAME = "satark-offline-v3";
+const CACHE_NAME = "satark-offline-c1b6c47b";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,8 +8,8 @@ const CORE_ASSETS = [
   "./icon-512.png",
   "./model_bundle.js",
   "./benchmarks_summary.json",
-  "./assets/index-BBW1YpQ1.css",
-  "./assets/index-DgA4I3NO.js"
+  "./assets/index-DxepRohD.css",
+  "./assets/index-DyJi0WGy.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -32,9 +32,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.pathname.startsWith("/api/")) return;
 
-  // Network-first for HTML/navigation so rebuilds never serve stale asset hashes,
-  // falling back to cache when offline (Airplane Mode).
-  if (req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith(".html")) {
+  // Network-first for HTML/navigation and mutable bundle metadata so rebuilds never serve
+  // stale asset hashes or model weights, falling back to cache when offline (Airplane Mode).
+  if (
+    req.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("/model_bundle.js") ||
+    url.pathname.endsWith("/benchmarks_summary.json")
+  ) {
     event.respondWith(
       fetch(req)
         .then((resp) => {

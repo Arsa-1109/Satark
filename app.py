@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
@@ -35,6 +35,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Satark — On-Device Scam Detector", version="1.0.0", lifespan=lifespan)
+
+_NO_CACHE_PATHS = frozenset({"/", "/index.html", "/sw.js", "/model_bundle.js", "/benchmarks_summary.json"})
+
+
+@app.middleware("http")
+async def add_no_cache_for_entry_assets(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path in _NO_CACHE_PATHS:
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 class AnalyzeRequest(BaseModel):

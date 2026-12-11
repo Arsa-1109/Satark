@@ -24,6 +24,8 @@ export function ScannerInput({
   onUndoClear,
   hasUndo,
   isStale,
+  dltBadgeState = "neutral",
+  dltInfo = null,
   loading,
   error,
   runtimeMode,
@@ -49,9 +51,16 @@ export function ScannerInput({
 
   const handlePaste = (e) => {
     const pasted = e.clipboardData?.getData("text");
-    if (pasted && pasted.trim()) {
+    if (!pasted || !pasted.trim()) return;
+    const el = e.currentTarget;
+    const selStart = el.selectionStart ?? 0;
+    const selEnd = el.selectionEnd ?? 0;
+    const currentText = text || "";
+    const replacedAll = selStart === 0 && selEnd === currentText.length;
+    const nextText = currentText.slice(0, selStart) + pasted + currentText.slice(selEnd);
+    if (!currentText.trim() || replacedAll) {
       setTimeout(() => {
-        onScan(pasted, "clipboard");
+        onScan(nextText, "clipboard");
       }, 0);
     }
   };
@@ -118,8 +127,26 @@ export function ScannerInput({
 
         <div className="flex items-center gap-2">
           {detectedInlineSender && (
-            <span className="font-mono-tabular rounded border border-[#047857]/30 bg-[#047857]/5 px-2 py-0.5 text-[11px] font-medium text-[#047857]">
-              Sender: {detectedInlineSender}
+            <span
+              className={
+                dltBadgeState === "risk"
+                  ? "font-mono-tabular rounded border border-[#C81E1E]/35 bg-[#C81E1E]/10 px-2 py-0.5 text-[11px] font-medium text-[#C81E1E]"
+                  : dltBadgeState === "safe"
+                    ? "font-mono-tabular rounded border border-[#047857]/30 bg-[#047857]/5 px-2 py-0.5 text-[11px] font-medium text-[#047857]"
+                    : "font-mono-tabular rounded border border-[#E4E4E0] bg-[#F7F7F5] px-2 py-0.5 text-[11px] font-medium text-[#52525B]"
+              }
+            >
+              {dltBadgeState === "risk"
+                ? dltInfo?.status === "spoofed_mismatch" && dltInfo.entity_name && dltInfo.claimed_brand
+                  ? `Spoofed: ${detectedInlineSender} (${dltInfo.entity_name} ≠ ${dltInfo.claimed_brand})`
+                  : dltInfo?.status === "unregistered_spoof"
+                    ? `Unregistered: ${detectedInlineSender}`
+                    : `Spoofed: ${detectedInlineSender}`
+                : dltBadgeState === "safe"
+                  ? dltInfo?.entity_name
+                    ? `${dltInfo.entity_name} · ${detectedInlineSender}`
+                    : `Header: ${detectedInlineSender}`
+                  : `Header: ${detectedInlineSender}`}
             </span>
           )}
           {!showSender && (

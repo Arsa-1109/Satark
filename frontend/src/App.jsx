@@ -30,6 +30,7 @@ export function App() {
   const [sender, setSender] = useState("");
   const [result, setResult] = useState(null);
   const [lastScannedText, setLastScannedText] = useState("");
+  const [lastScannedSender, setLastScannedSender] = useState("");
   const [mutationData, setMutationData] = useState(null);
   const [benchmarks, setBenchmarks] = useState(null);
   const [auditProof, setAuditProof] = useState(null);
@@ -55,6 +56,7 @@ export function App() {
   const recordScan = useCallback((rawInput, activeSender, scanResult, source) => {
     setResult(scanResult);
     setLastScannedText(rawInput);
+    setLastScannedSender(activeSender || "");
     setHistory(addHistoryEntry({ rawText: rawInput, sender: activeSender, result: scanResult, source }));
   }, []);
 
@@ -241,6 +243,7 @@ export function App() {
       const data = await resp.json();
       setResult(data.original);
       setLastScannedText(text);
+      setLastScannedSender(sender || "");
       setMutationData(data);
       setRequestedDrawerTab("mutate");
       setRequestedDrawerNonce((n) => n + 1);
@@ -277,11 +280,12 @@ export function App() {
 
   const handleClearAll = () => {
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
-    setUndoSnapshot({ text, sender, result, lastScannedText, mutationData });
+    setUndoSnapshot({ text, sender, result, lastScannedText, lastScannedSender, mutationData });
     setText("");
     setSender("");
     setResult(null);
     setLastScannedText("");
+    setLastScannedSender("");
     setMutationData(null);
     setClipboardBanner(false);
     setError(null);
@@ -295,6 +299,7 @@ export function App() {
     setSender(undoSnapshot.sender);
     setResult(undoSnapshot.result);
     setLastScannedText(undoSnapshot.lastScannedText);
+    setLastScannedSender(undoSnapshot.lastScannedSender || "");
     setMutationData(undoSnapshot.mutationData);
     setUndoSnapshot(null);
   };
@@ -341,7 +346,24 @@ export function App() {
     });
   };
 
-  const isStale = Boolean(result && text.trim() && text !== lastScannedText);
+  const isStale = Boolean(
+    result &&
+      ((text.trim() && text !== lastScannedText) ||
+        (sender || "").trim() !== (lastScannedSender || "").trim())
+  );
+
+  const dltBadgeState = (() => {
+    if (!result || isStale) return "neutral";
+    const dltHdr = result.forensics?.dlt_header?.toUpperCase();
+    const hasRiskDlt = Boolean(
+      dltHdr &&
+        result.forensics?.triggers?.some(
+          (t) => t.span?.toUpperCase() === dltHdr && t.polarity === "risk"
+        )
+    );
+    if (result.verdict === "SCAM" || hasRiskDlt) return "risk";
+    return "safe";
+  })();
 
   return (
     <div className="min-h-dvh bg-[#F7F7F5] text-[#111111]">
@@ -431,6 +453,8 @@ export function App() {
                   onUndoClear={handleUndoClear}
                   hasUndo={Boolean(undoSnapshot)}
                   isStale={isStale}
+                  dltBadgeState={dltBadgeState}
+                  dltInfo={!isStale ? result?.forensics?.dlt_analysis || null : null}
                   loading={loading}
                   error={error}
                   runtimeMode={runtimeMode}
@@ -454,6 +478,8 @@ export function App() {
                   onUndoClear={handleUndoClear}
                   hasUndo={Boolean(undoSnapshot)}
                   isStale={isStale}
+                  dltBadgeState={dltBadgeState}
+                  dltInfo={!isStale ? result?.forensics?.dlt_analysis || null : null}
                   loading={loading}
                   error={error}
                   runtimeMode={runtimeMode}
@@ -472,14 +498,23 @@ export function App() {
               </>
             )}
 
-            <SmsBubbleInspector rawText={text} result={result} />
-            <ForensicDrawers
-              result={result}
-              mutationData={mutationData}
-              requestedTab={requestedDrawerTab}
-              requestedTabNonce={requestedDrawerNonce}
-              drawerRef={drawerRef}
-            />
+            {isStale && (
+              <div className="rounded-xl border border-[#B45309]/30 bg-[#B45309]/[0.06] px-4 py-2 text-xs font-medium text-[#B45309]">
+                Message edited — showing previous scan result below. Click{" "}
+                <span className="font-semibold">Analyze Message</span> to scan your changes.
+              </div>
+            )}
+
+            <div className={cn("space-y-3.5 sm:space-y-4 transition-opacity", isStale && "opacity-65")}>
+              <SmsBubbleInspector rawText={lastScannedText} result={result} isStale={isStale} />
+              <ForensicDrawers
+                result={result}
+                mutationData={mutationData}
+                requestedTab={requestedDrawerTab}
+                requestedTabNonce={requestedDrawerNonce}
+                drawerRef={drawerRef}
+              />
+            </div>
             <HistoryDrawer
               items={history}
               onSelectItem={handleSelectHistoryItem}

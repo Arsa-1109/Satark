@@ -1,4 +1,4 @@
-const CACHE_NAME = "satark-offline-v3";
+const CACHE_NAME = "satark-offline-__BUILD_ID__";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -31,9 +31,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.pathname.startsWith("/api/")) return;
 
-  // Network-first for HTML/navigation so rebuilds never serve stale asset hashes,
-  // falling back to cache when offline (Airplane Mode).
-  if (req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith(".html")) {
+  // Network-first for HTML/navigation and mutable bundle metadata so rebuilds never serve
+  // stale asset hashes or model weights, falling back to cache when offline (Airplane Mode).
+  if (
+    req.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("/model_bundle.js") ||
+    url.pathname.endsWith("/benchmarks_summary.json")
+  ) {
     event.respondWith(
       fetch(req)
         .then((resp) => {

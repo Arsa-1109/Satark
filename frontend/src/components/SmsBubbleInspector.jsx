@@ -52,7 +52,7 @@ function highlightMessage(text, triggers) {
   return segments;
 }
 
-export function SmsBubbleInspector({ rawText, result }) {
+export function SmsBubbleInspector({ rawText, result, isStale = false }) {
   const [showDiff, setShowDiff] = useState(false);
   const [selectedTriggerIdx, setSelectedTriggerIdx] = useState(null);
 
@@ -61,6 +61,35 @@ export function SmsBubbleInspector({ rawText, result }) {
   const triggers = result.forensics?.triggers || [];
   const segments = highlightMessage(rawText || "", triggers);
   const obfs = result.obfuscations_detected || [];
+  const dltInfo = result.forensics?.dlt_analysis || null;
+  const isSpoofedDlt =
+    result.verdict === "SCAM" ||
+    dltInfo?.status === "spoofed_mismatch" ||
+    dltInfo?.status === "spoofed_trap" ||
+    dltInfo?.status === "unregistered_spoof" ||
+    triggers.some(
+      (t) =>
+        t.span?.toUpperCase() === result.forensics?.dlt_header?.toUpperCase() &&
+        t.polarity === "risk"
+    );
+
+  const dltBadgeLabel = (() => {
+    const hdr = result.forensics?.dlt_header;
+    if (!hdr) return null;
+    if (dltInfo?.status === "spoofed_mismatch" && dltInfo.entity_name && dltInfo.claimed_brand) {
+      return `SPOOFED: ${hdr} (${dltInfo.entity_name} ≠ ${dltInfo.claimed_brand})`;
+    }
+    if (dltInfo?.status === "spoofed_trap" && dltInfo.entity_name) {
+      return `SPOOFED: ${hdr} (${dltInfo.entity_name})`;
+    }
+    if (dltInfo?.status === "unregistered_spoof") {
+      return `UNREGISTERED DLT: ${hdr}`;
+    }
+    if (dltInfo?.status === "consistent" && dltInfo.entity_name) {
+      return `DLT: ${hdr} (${dltInfo.entity_name}${dltInfo.suffix ? ` · -${dltInfo.suffix}` : ""})`;
+    }
+    return `${isSpoofedDlt ? "SPOOFED DLT" : "DLT"}: ${hdr}`;
+  })();
 
   const toggleTrigger = (idx) => {
     setSelectedTriggerIdx((prev) => (prev === idx ? null : idx));
@@ -74,6 +103,11 @@ export function SmsBubbleInspector({ rawText, result }) {
           <h2 className="text-balance text-xs font-bold uppercase tracking-wider text-[#111111]">
             Highlighted Signals in Message
           </h2>
+          {isStale && (
+            <span className="rounded border border-[#B45309]/30 bg-[#B45309]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#B45309]">
+              Previous scan
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {result.forensics?.sender_analysis?.impersonation_risk && (
@@ -81,9 +115,16 @@ export function SmsBubbleInspector({ rawText, result }) {
               SPOOFED SENDER: {result.forensics.sender_analysis.raw}
             </span>
           )}
-          {result.forensics?.dlt_header && (
-            <span className="font-mono-tabular rounded border border-[#047857]/30 bg-[#047857]/5 px-2 py-0.5 text-[11px] font-semibold text-[#047857]">
-              DLT: {result.forensics.dlt_header}
+          {dltBadgeLabel && (
+            <span
+              className={cn(
+                "font-mono-tabular rounded border px-2 py-0.5 text-[11px] font-semibold",
+                isSpoofedDlt
+                  ? "border-[#C81E1E]/40 bg-[#C81E1E]/10 text-[#C81E1E]"
+                  : "border-[#047857]/30 bg-[#047857]/5 text-[#047857]"
+              )}
+            >
+              {dltBadgeLabel}
             </span>
           )}
         </div>
