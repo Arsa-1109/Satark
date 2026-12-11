@@ -1,29 +1,29 @@
 {
   "full_onnx_hybrid": {
-    "unseen_f1": 0.9625,
-    "unseen_precision": 0.9978,
-    "unseen_recall": 0.9296,
+    "unseen_f1": 0.9755,
+    "unseen_precision": 0.9887,
+    "unseen_recall": 0.9626,
     "unseen_confusion": {
-      "tn": 1959,
-      "fp": 1,
-      "fn": 34,
-      "tp": 449
+      "tn": 2104,
+      "fp": 5,
+      "fn": 17,
+      "tp": 438
     },
-    "hard_neg_fpr_pct": 0.33,
-    "hard_neg_fp_count": 1,
+    "hard_neg_fpr_pct": 0.0,
+    "hard_neg_fp_count": 0,
     "hard_neg_total": 300,
-    "macro_f1_5class": 0.954,
+    "macro_f1_5class": 0.9669,
     "per_category_f1": {
-      "KYC/Bank": 0.9891,
-      "Lottery/Prize": 0.9293,
+      "KYC/Bank": 1.0,
+      "Lottery/Prize": 0.9114,
       "Loan/Credit": 1.0,
-      "Job/Investment": 0.9722,
-      "Other": 0.8791
+      "Job/Investment": 0.9231,
+      "Other": 1.0
     },
     "adversarial_recall": 1.0,
-    "ece": 0.0159,
-    "brier_score": 0.0103,
-    "median_latency_ms": 38.5,
+    "ece": 0.008,
+    "brier_score": 0.008,
+    "median_latency_ms": 23.73,
     "realworld_accuracy": 1.0,
     "realworld_safe_fp": 0,
     "realworld_scam_fn": 0,
@@ -40,47 +40,47 @@
     "ads_safe_fpr_pct": 0.0,
     "ads_safe_fp_count": 0,
     "ads_safe_total": 20,
-    "blind_gen_f1": 0.8444,
-    "blind_gen_precision": 0.95,
-    "blind_gen_recall": 0.76,
-    "blind_gen_accuracy": 0.86,
+    "blind_gen_f1": 0.9804,
+    "blind_gen_precision": 0.9615,
+    "blind_gen_recall": 1.0,
+    "blind_gen_accuracy": 0.98,
     "blind_gen_fpr_pct": 4.0,
-    "blind_gen_fnr_pct": 24.0,
+    "blind_gen_fnr_pct": 0.0,
     "blind_gen_confusion": {
       "tn": 24,
       "fp": 1,
-      "fn": 6,
-      "tp": 19
+      "fn": 0,
+      "tp": 25
     }
   },
   "lite_fallback": {
-    "unseen_f1": 0.9551,
-    "unseen_precision": 0.9868,
-    "unseen_recall": 0.9255,
+    "unseen_f1": 0.9538,
+    "unseen_precision": 0.9792,
+    "unseen_recall": 0.9297,
     "unseen_confusion": {
-      "tn": 1954,
-      "fp": 6,
-      "fn": 36,
-      "tp": 447
+      "tn": 2100,
+      "fp": 9,
+      "fn": 32,
+      "tp": 423
     },
-    "hard_neg_fpr_pct": 0.67,
-    "hard_neg_fp_count": 2,
+    "hard_neg_fpr_pct": 0.33,
+    "hard_neg_fp_count": 1,
     "hard_neg_total": 300,
-    "macro_f1_5class": 0.971,
+    "macro_f1_5class": 0.9622,
     "per_category_f1": {
-      "KYC/Bank": 0.9838,
-      "Lottery/Prize": 0.9808,
-      "Loan/Credit": 0.988,
-      "Job/Investment": 0.9722,
-      "Other": 0.9302
+      "KYC/Bank": 1.0,
+      "Lottery/Prize": 0.9,
+      "Loan/Credit": 1.0,
+      "Job/Investment": 0.9111,
+      "Other": 1.0
     },
-    "adversarial_recall": 0.9875,
-    "ece": 0.011,
-    "brier_score": 0.0146,
-    "median_latency_ms": 7.78,
-    "realworld_accuracy": 0.98,
+    "adversarial_recall": 1.0,
+    "ece": 0.009,
+    "brier_score": 0.0132,
+    "median_latency_ms": 6.68,
+    "realworld_accuracy": 1.0,
     "realworld_safe_fp": 0,
-    "realworld_scam_fn": 1,
+    "realworld_scam_fn": 0,
     "realworld_total": 50,
     "ood_safe_fpr_pct": 0.0,
     "ood_safe_fp_count": 0,
@@ -88,23 +88,23 @@
     "transactional_fpr_pct": 0.0,
     "transactional_fp_count": 0,
     "transactional_total": 25,
-    "blind_multilingual_accuracy": 0.9583,
-    "blind_multilingual_correct": 23,
+    "blind_multilingual_accuracy": 1.0,
+    "blind_multilingual_correct": 24,
     "blind_multilingual_total": 24,
     "ads_safe_fpr_pct": 0.0,
     "ads_safe_fp_count": 0,
     "ads_safe_total": 20,
-    "blind_gen_f1": 0.7619,
-    "blind_gen_precision": 0.9412,
-    "blind_gen_recall": 0.64,
-    "blind_gen_accuracy": 0.8,
+    "blind_gen_f1": 0.9167,
+    "blind_gen_precision": 0.9565,
+    "blind_gen_recall": 0.88,
+    "blind_gen_accuracy": 0.92,
     "blind_gen_fpr_pct": 4.0,
-    "blind_gen_fnr_pct": 36.0,
+    "blind_gen_fnr_pct": 12.0,
     "blind_gen_confusion": {
       "tn": 24,
       "fp": 1,
-      "fn": 9,
-      "tp": 16
+      "fn": 3,
+      "tp": 22
     }
   },
   "gates": {
@@ -119,88 +119,88 @@
     "G12_transactional_promo_fpr_le_4pct": true,
     "G13_blind_multilingual_ge_92pct": true,
     "G14_commercial_ads_fpr_le_5pct": true,
-    "G15_blind_generalization_f1_ge_0.85": false
+    "G15_blind_generalization_f1_ge_0.85": true
   },
   "calibration_curve": [
     {
       "bin": 0,
       "lo": 0.0,
       "hi": 0.1,
-      "count": 1929,
-      "avg_conf": 0.0028,
-      "avg_acc": 0.0047
+      "count": 2098,
+      "avg_conf": 0.0016,
+      "avg_acc": 0.0043
     },
     {
       "bin": 1,
       "lo": 0.1,
       "hi": 0.2,
-      "count": 34,
-      "avg_conf": 0.126,
-      "avg_acc": 0.0294
+      "count": 9,
+      "avg_conf": 0.1388,
+      "avg_acc": 0.4444
     },
     {
       "bin": 2,
       "lo": 0.2,
       "hi": 0.3,
-      "count": 10,
-      "avg_conf": 0.2547,
-      "avg_acc": 0.8
+      "count": 11,
+      "avg_conf": 0.2434,
+      "avg_acc": 0.2727
     },
     {
       "bin": 3,
       "lo": 0.3,
       "hi": 0.4,
-      "count": 5,
-      "avg_conf": 0.3669,
-      "avg_acc": 1.0
+      "count": 3,
+      "avg_conf": 0.3429,
+      "avg_acc": 0.3333
     },
     {
       "bin": 4,
       "lo": 0.4,
       "hi": 0.5,
-      "count": 7,
-      "avg_conf": 0.4485,
-      "avg_acc": 0.7143
+      "count": 6,
+      "avg_conf": 0.4461,
+      "avg_acc": 0.8333
     },
     {
       "bin": 5,
       "lo": 0.5,
       "hi": 0.6,
-      "count": 8,
-      "avg_conf": 0.5377,
-      "avg_acc": 0.75
+      "count": 5,
+      "avg_conf": 0.5365,
+      "avg_acc": 0.6
     },
     {
       "bin": 6,
       "lo": 0.6,
       "hi": 0.7,
-      "count": 12,
-      "avg_conf": 0.6542,
+      "count": 6,
+      "avg_conf": 0.6613,
       "avg_acc": 1.0
     },
     {
       "bin": 7,
       "lo": 0.7,
       "hi": 0.8,
-      "count": 23,
-      "avg_conf": 0.7531,
-      "avg_acc": 1.0
+      "count": 11,
+      "avg_conf": 0.7596,
+      "avg_acc": 0.9091
     },
     {
       "bin": 8,
       "lo": 0.8,
       "hi": 0.9,
-      "count": 38,
-      "avg_conf": 0.8512,
+      "count": 21,
+      "avg_conf": 0.8535,
       "avg_acc": 1.0
     },
     {
       "bin": 9,
       "lo": 0.9,
       "hi": 1.0,
-      "count": 377,
-      "avg_conf": 0.986,
-      "avg_acc": 0.9973
+      "count": 394,
+      "avg_conf": 0.9917,
+      "avg_acc": 0.9975
     }
   ]
 }

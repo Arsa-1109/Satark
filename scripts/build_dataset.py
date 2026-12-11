@@ -453,8 +453,11 @@ def _generate_hard_negative_safe_corpus() -> list[dict]:
     # 7. Telecom & DTH usage / plan expiry / missed-call alerts (directing to official apps/domains)
     telecom_templates = [
         "Dear Customer, your Jio plan of Rs {amt} is expiring in {days} days. Recharge now on MyJio app or jio.com to enjoy uninterrupted services.",
+        "Jio Reminder: Your prepaid pack of Rs {amt} expires in {days} days. Renew on MyJio app or jio.com to avoid outgoing call interruption.",
+        "Airtel Alert: Your Rs {amt} prepaid validity is expiring in {days} days. Recharge anytime on Airtel Thanks app or airtel.in.",
         "Airtel: You have used {pct}% of your daily {gb}GB data quota. Buy a data pack on Airtel Thanks app.",
         "Vi: Your unlimited 5G pack validity ends in {days} days. Renew easily via Vi app or vi.in.",
+        "Vi Reminder: Your Rs {amt} mobile plan expires in {days} days. Recharge via Vi app or vi.in to continue enjoying data & calls.",
         "BSNL: Your FTTH broadband bill of Rs {amt} is ready. Pay securely on bsnl.co.in or MyBSNL app.",
         "Tata Play: Your DTH balance is low (Rs 45). Recharge via Tata Play app to continue watching your channels.",
         "Jio: You have {n} missed call(s) from {ph} at {time} when your phone was switched off. View call log in MyJio app.",
@@ -799,6 +802,50 @@ def _generate_hard_negative_safe_corpus() -> list[dict]:
             txt = f"{hdr}: {txt}"
         rows.append({"text": txt, "label": 0, "category": "", "source_corpus": "hard_neg_commercial_ads", "sample_weight": 1.8})
 
+    # 20. Legitimate Credit/Debit Card Dining, Travel & Retail Offers + Card Anti-Fraud Advisories (160 rows)
+    card_banks = ["HDFC Bank", "ICICI Bank", "SBI", "Axis Bank", "Kotak Bank", "IndusInd Bank", "IDFC First Bank"]
+    card_venues = [
+        ("Mainland China", "weekday dining"),
+        ("Social", "food & beverages"),
+        ("PVR INOX", "weekend movie tickets"),
+        ("MakeMyTrip", "domestic flight bookings"),
+        ("Yatra", "hotel stays"),
+        ("Swiggy Dineout", "restaurant bills"),
+        ("EazyDiner", "lunch & dinner buffets"),
+        ("Croma", "electronics & appliances"),
+        ("Reliance Digital", "laptops & smartphones"),
+        ("Tanishq", "festive jewellery"),
+    ]
+    card_offer_templates = [
+        "Avail {disc}% off on {cat} at {venue} with your {bank} Credit Card. Valid till Sunday. T&C apply.",
+        "Use your {bank} Credit Card to avail flat Rs {amt} instant discount on {cat} at {venue}.",
+        "{bank}: Enjoy complimentary {cat} and up to {disc}% savings at {venue} when you pay using your Debit or Credit Card.",
+        "Special Offer: Pay with {bank} Credit Card to avail {disc}% instant cashback on {cat} at {venue}. No coupon needed.",
+        "{venue}: Get {disc}% off on {cat} using {bank} Credit Cards this weekend. Visit participating outlets or book in app.",
+        "{bank} Cardholders: Avail Buy 1 Get 1 free on {cat} at {venue} every Friday. Check offer details in the official {bank} app.",
+    ]
+    card_antifraud_templates = [
+        "{bank} Security Alert: Never share your credit card details, CVV, expiry date, or OTP with anyone to avail any offer or prize.",
+        "RBI Advisory: Do not share your debit card number, card expiry, CVV, or ATM PIN with anyone claiming you won vouchers or tickets.",
+        "Fraud Prevention Tip: {bank} never asks you to provide your credit card details, PIN, CVV, or bank account credentials over SMS or WhatsApp.",
+        "Stay Safe: Avoid sharing your credit or debit card details, CVV, expiry, or OTP to claim discounts, refunds, or complimentary gifts.",
+    ]
+    for i in range(120):
+        bank = card_banks[i % len(card_banks)]
+        venue, cat = card_venues[i % len(card_venues)]
+        tpl = card_offer_templates[i % len(card_offer_templates)]
+        txt = tpl.format(bank=bank, venue=venue, cat=cat, disc=rng.choice([10, 15, 20, 25, 30]), amt=rng.choice([200, 300, 500, 750]))
+        if i >= len(card_offer_templates) * len(card_venues):
+            txt += f" Offer#{i}"
+        rows.append({"text": txt, "label": 0, "category": "", "source_corpus": "hard_neg_card_promos", "sample_weight": 1.6})
+    for i in range(40):
+        bank = card_banks[i % len(card_banks)]
+        tpl = card_antifraud_templates[i % len(card_antifraud_templates)]
+        txt = tpl.format(bank=bank)
+        if i >= len(card_antifraud_templates) * len(card_banks):
+            txt += f" [PSA-{i}]"
+        rows.append({"text": txt, "label": 0, "category": "", "source_corpus": "hard_neg_card_promos", "sample_weight": 1.6})
+
     return rows
 
 
@@ -881,6 +928,21 @@ def _generate_diverse_modern_scams() -> list[dict]:
         ("Other", "Hello, we are hiring part-time freelancers to rate hotels and restaurants on Maps. Earn Rs 2,000 to Rs 4,500 daily from home. Reply YES if interested."),
         ("Job/Investment", "Remote opportunity: Review travel listings for 30 mins a day and get Rs 3,000 daily payout via UPI. Message back for onboarding."),
         ("Other", "Namaste, sending our family wedding invitation card file. Please download and open ShaadiCard_2026.apk to see venue location."),
+        # 11. Zero-URL sensitive-credential harvesting scams (prize/voucher/dining/travel/refund/KYC)
+        ("Lottery/Prize", "Congrats! You won two complimentary dinner buffet vouchers at ITC Maurya. Please share your credit card details to avail."),
+        ("Lottery/Prize", "You just won four free movie tickets for this weekend! Send your debit card number and expiry date to claim immediately."),
+        ("Lottery/Prize", "Lucky customer alert: You have won a complimentary resort stay voucher at Goa Marriott. Provide your credit card CVV and expiry to confirm booking."),
+        ("Lottery/Prize", "Congratulations! Selected for a Rs 5,000 shopping gift voucher. Reply with your credit card details and OTP to activate your reward."),
+        ("Lottery/Prize", "Free domestic return flight tickets unlocked for your mobile number! Share your ATM card details and PIN to avail before tonight."),
+        ("Lottery/Prize", "Badhai ho! Aapne jeeta hai free family buffet voucher. Claim karne ke liye apna credit card details aur cvv bhejo."),
+        ("Lottery/Prize", "Winner Notice: You won a complimentary spa & dining pass worth Rs 8,000. Confirm your debit card details to avail this prize."),
+        ("KYC/Bank", "Customer Support: Your cancelled flight refund of Rs 4,800 is approved. Please share your credit card number, expiry date, and CVV to process credit."),
+        ("KYC/Bank", "Dear cardholder, your reward points worth Rs 6,500 expire tonight. Reply with your debit card details and CVV to redeem cash directly."),
+        ("KYC/Bank", "Bank Security Desk: Your ATM card has been temporarily put on hold. Send your debit card photo and ATM PIN immediately to unblock."),
+        ("KYC/Bank", "Sir aapka kyc pending hai, abhi apna pan card photo aur debit card details bhejo warna account freeze ho jayega."),
+        ("KYC/Bank", "HDFC NetBanking Desk: Unusual activity noticed on your profile. Please confirm your netbanking credentials and bank account details to keep access active."),
+        ("KYC/Bank", "Refund Department: Your failed transaction of Rs 3,200 is queued for reversal. Provide your card details and 6 digit OTP to complete refund."),
+        ("Lottery/Prize", "Exclusive Loyalty Reward! You won 3 free concert passes. Enter your credit card number and expiry to avail your complimentary tickets."),
     ]
     rows: list[dict] = []
     # Add light organic variations (2-3x per item with varied codes/amounts, never 40x clones)
@@ -905,6 +967,10 @@ def _generate_diverse_tricky_safe() -> list[dict]:
         "URGENT: Payment gateway webhook is failing in prod, join the war-room bridge immediately!",
         "Urgent: CI pipeline is broken on main and release cut is in 15 minutes, please revert the last PR.",
         "URGENT: Client presentation starts in 10 mins and the slide deck link needs edit access immediately.",
+        "URGENT: Checkout microservice pods are crash-looping in staging right before QA sign-off! Join the Zoom call immediately.",
+        "Urgent: Redis cache latency spiked to 800ms on prod cluster, please check Grafana metrics and join Slack huddle immediately.",
+        "URGENT: Customer onboarding build failed on the release branch and demo is in 25 minutes, please push the hotfix now.",
+        "Urgent: Frontend deployment preview is returning 404 errors before the stakeholder review! Hop on the call immediately.",
         "Final warning from Prof. Verma: Upload your Operating Systems lab report before 11:59 PM tonight or it will be marked zero.",
         "Final notice from Hostel Office: Clear your mess dues by Friday 5 PM at the accounts counter.",
         "Final reminder from Library: Return overdue textbooks before 4 PM today to avoid late fine.",

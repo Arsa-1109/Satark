@@ -185,7 +185,7 @@ def main() -> None:
     va_logits_lite = lr_lite_a.decision_function(x_va_sparse)
     pa_lite, pb_lite = _fit_platt(va_logits_lite, y_va, w_va)
     va_probs_lite = 1.0 / (1.0 + np.exp(-(pa_lite * va_logits_lite + pb_lite)))
-    th_lite = _select_threshold(va_probs_lite, y_va, max_fpr=0.015)
+    th_lite = _select_threshold(va_probs_lite, y_va, max_fpr=0.008)
     print(f"Selected Lite Stage A threshold={th_lite} (platt_a={pa_lite:.4f}, platt_b={pb_lite:.4f}, intercept={lr_lite_a.intercept_[0]:.4f})")
     joblib.dump(
         {"clf": lr_lite_a, "platt_a": pa_lite, "platt_b": pb_lite, "threshold": th_lite},
@@ -254,14 +254,14 @@ def main() -> None:
     va_lgbm_logits = np.log(va_lgbm_probs / (1.0 - va_lgbm_probs))
 
     best_alpha, best_loss, pa_full, pb_full, best_probs_full = 0.70, 999.0, 1.0, 0.0, None
-    for cand_alpha in (0.60, 0.65, 0.70, 0.75, 0.80):
+    for cand_alpha in (0.65, 0.70, 0.75, 0.80):
         blended = cand_alpha * va_lr_logits + (1.0 - cand_alpha) * va_lgbm_logits
         pa, pb = _fit_platt(blended, y_va, w_va)
         probs = 1.0 / (1.0 + np.exp(-(pa * blended + pb)))
         loss = float(log_loss(y_va, probs, sample_weight=w_va))
         if loss < best_loss:
             best_alpha, best_loss, pa_full, pb_full, best_probs_full = cand_alpha, loss, pa, pb, probs
-    th_full = _select_threshold(best_probs_full, y_va, max_fpr=0.015)
+    th_full = _select_threshold(best_probs_full, y_va, max_fpr=0.008)
     print(f"Selected Full Stage A blend alpha={best_alpha}, threshold={th_full} (platt_a={pa_full:.4f}, platt_b={pb_full:.4f}, intercept={lr_full_a.intercept_[0]:.4f}, val log_loss={best_loss:.4f})")
 
     joblib.dump(

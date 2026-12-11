@@ -56,6 +56,8 @@ def _forensic_risk_score(f: list[float]) -> float:
         + f[19] * 0.25 # reward_lure_score
         + f[23] * 0.40 # asks_otp_or_pin
         + f[30] * 0.20 # obfuscation_count
+        + (f[35] * 0.45 if len(f) > 35 else 0.0) # asks_sensitive_credentials
+        + (f[36] * 0.25 if len(f) > 36 else 0.0) # prize_credential_trap
     )
     safe = (
         f[6] * 0.30   # has_official_domain
@@ -101,6 +103,8 @@ def _compute_calibrated_confidence(
             + f[3] * 0.20
             + f[10] * 0.25
             + f[13] * 0.20
+            + (f[35] * 0.45 if len(f) > 35 else 0.0)
+            + (f[36] * 0.25 if len(f) > 36 else 0.0)
             + (0.35 if is_impersonation else 0.0),
         )
         risk_pillar_peak = max(
@@ -145,6 +149,8 @@ def _infer_sub_type(clean_text: str, forensics: ForensicsResult, category: str) 
         return "Utility Threat"
     if f[9] > 0 or f[7] > 0:
         return "Impersonation"
+    if (len(f) > 35 and f[35] > 0) or (len(f) > 36 and f[36] > 0):
+        return "Credential Harvesting"
     return None
 
 
@@ -273,6 +279,7 @@ class SatarkEngine:
                     "urls": forensics.urls,
                     "upi_payloads": forensics.upi_payloads,
                     "dlt_header": forensics.dlt_header,
+                    "dlt_analysis": forensics.dlt_analysis,
                     "sender_analysis": forensics.sender_analysis,
                     "triggers": forensics.triggers,
                 },
@@ -360,6 +367,7 @@ class SatarkEngine:
                 "urls": forensics.urls,
                 "upi_payloads": forensics.upi_payloads,
                 "dlt_header": forensics.dlt_header,
+                "dlt_analysis": forensics.dlt_analysis,
                 "sender_analysis": forensics.sender_analysis,
                 "triggers": forensics.triggers,
             },

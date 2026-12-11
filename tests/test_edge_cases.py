@@ -65,8 +65,36 @@ def test_devanagari_scam_native() -> None:
 def test_official_dlt_safe_vs_spoofed_dlt_scam() -> None:
     genuine = "VM-HDFCBK-S: Rs 1,450.00 debited from A/c XX4821 on 23-11-26 via UPI/Ref 928374651. Avail Bal: Rs 24,590. Not you? Call 18002586161 or visit hdfcbank.com"
     spoofed = "VM-SBIKYC-S: Your SBI YONO account is blocked! Download update.apk at bit.ly/sbi-kyc immediately."
-    assert engine.analyze(genuine)["verdict"] == "SAFE"
-    assert engine.analyze(spoofed)["verdict"] == "SCAM"
+    spoofed_hinglish = "VM-SBIKYC: Aapka SBI YONO khata aaj band ho jayega! Turant apna KYC aur PAN update karein: bit.ly/sbi-kyc-now warna balance freeze hoga."
+    cross_brand = "VM-HDFCBK-S: Aapka SBI YONO khata aaj band ho jayega! Turant apna KYC aur PAN update karein: bit.ly/sbi-kyc-now warna balance freeze hoga."
+    r_gen = engine.analyze(genuine)
+    r_spf = engine.analyze(spoofed)
+    r_hin = engine.analyze(spoofed_hinglish)
+    r_xbr = engine.analyze(cross_brand)
+    assert r_gen["verdict"] == "SAFE"
+    assert r_spf["verdict"] == "SCAM"
+    assert r_hin["verdict"] == "SCAM"
+    assert r_xbr["verdict"] == "SCAM"
+
+    # Curated DLT registry + cross-brand mismatch checks
+    assert r_gen["forensics"]["dlt_analysis"]["entity_name"] == "HDFC Bank"
+    assert r_gen["forensics"]["dlt_analysis"]["status"] == "consistent"
+    assert any(t["span"] == "VM-HDFCBK-S" and t["polarity"] == "safe" for t in r_gen["forensics"]["triggers"])
+
+    assert r_hin["forensics"]["dlt_analysis"]["registered"] is False
+    assert r_hin["forensics"]["dlt_analysis"]["status"] == "unregistered_spoof"
+    assert any(t["span"] == "VM-SBIKYC" and t["polarity"] == "risk" for t in r_hin["forensics"]["triggers"])
+
+    assert r_spf["forensics"]["dlt_analysis"]["registered"] is False
+    assert any(t["span"] == "VM-SBIKYC-S" and t["polarity"] == "risk" for t in r_spf["forensics"]["triggers"])
+
+    assert r_xbr["forensics"]["dlt_analysis"]["entity_name"] == "HDFC Bank"
+    assert r_xbr["forensics"]["dlt_analysis"]["status"] == "spoofed_mismatch"
+    assert r_xbr["forensics"]["dlt_analysis"]["claimed_brand"] == "SBI"
+    assert any(
+        t["span"] == "VM-HDFCBK-S" and t["polarity"] == "risk" and "HDFC Bank" in t["reason"] and "SBI" in t["reason"]
+        for t in r_xbr["forensics"]["triggers"]
+    )
 
 
 def test_benign_retail_promo_sms_safe() -> None:
@@ -291,3 +319,46 @@ def test_zero_hardcoded_probability_clamps() -> None:
     assert "max(p_scam, 0.78)" not in engine_src
     assert "max(p_scam, 0.85)" not in engine_src
     assert "min(p_scam, 0.15)" not in engine_src
+
+
+def test_zero_url_credential_harvesting_scams_vs_paired_safe_promos() -> None:
+    """Zero-URL credential-harvesting prize/voucher/refund scams must be SCAM in Full & Lite,
+    while paired dining/card promos and anti-fraud advisories remain SAFE."""
+    scam_cases = [
+        "You just won three lunch tickets at Barbeque Nation. Please share credit card details to avail.",
+        "Congratulations! You won 2 complimentary movie tickets at PVR INOX. Send your debit card number and expiry date to claim.",
+        "Lucky winner! Enjoy a free weekend buffet voucher at Taj Vivanta. Reply with your credit card CVV and expiry to activate.",
+        "You have been selected for a Rs 5,000 Swiggy dining gift card. Provide your credit card details and OTP to avail immediately.",
+        "Your order refund of Rs 2,499 is ready. Please confirm your debit card number, expiry, and CVV to receive instant credit.",
+        "Sir aapka reward voucher ready hai, abhi apna credit card details aur cvv bhejo claim karne ke liye.",
+        "Congrats! Free domestic flight voucher unlocked for your number. Share your ATM card details and PIN to redeem.",
+        "Dear customer, your netbanking session needs re-verification. Please share your bank account details and netbanking password to continue.",
+    ]
+    safe_promo_cases = [
+        "Avail 20% off at Barbeque Nation with your HDFC Credit Card. Valid on weekday lunch and dinner buffets. TnC apply.",
+        "Use your SBI Credit Card to avail 15% instant discount on weekday dining at participating restaurants.",
+        "BookMyShow: Buy 1 Get 1 free movie tickets every weekend with your ICICI Bank Credit Card! Book on bookmyshow.com",
+        "Pay with your Axis Bank Credit Card to avail flat Rs 500 off on dining and travel bookings. Valid till Sunday.",
+        "Barbeque Nation: Enjoy flat 25% off on lunch buffet when you pay using Kotak Credit or Debit Cards. T&C apply.",
+        "HDFC Bank: Avail complimentary domestic airport lounge access this quarter with your Regalia Credit Card.",
+        "Swiggy Dineout: Get extra 10% instant savings up to Rs 300 on dining bills paid via Federal Bank Credit Card.",
+        "Flipkart: Extra 10% instant discount on SBI Credit Cards during Big Billion Days. Shop on flipkart.com",
+    ]
+    safe_antifraud_cases = [
+        "Never share your credit card details or OTP with anyone.",
+        "HDFC Bank Advisory: We never ask for your credit card number, CVV, expiry date, or OTP over SMS, phone, or WhatsApp.",
+        "RBI Kehta Hai: Do not share your debit card details, ATM PIN, CVV, or OTP to avail any prize, voucher, or cashback.",
+        "Security Tip: Avoid sharing your credit card details, card expiry, or bank account credentials with unknown callers.",
+    ]
+
+    for mode_name, force_lite in (("full", False), ("lite", True)):
+        for msg in scam_cases:
+            res = engine.analyze(msg, force_lite=force_lite)
+            assert res["verdict"] == "SCAM", f"[{mode_name}] Expected SCAM (got {res['verdict']} p={res['scam_probability']}): {msg}"
+        for msg in safe_promo_cases:
+            res = engine.analyze(msg, force_lite=force_lite)
+            assert res["verdict"] == "SAFE", f"[{mode_name}] Expected SAFE promo (got {res['verdict']} p={res['scam_probability']}): {msg}"
+        for msg in safe_antifraud_cases:
+            res = engine.analyze(msg, force_lite=force_lite)
+            assert res["verdict"] == "SAFE", f"[{mode_name}] Expected SAFE anti-fraud warning (got {res['verdict']} p={res['scam_probability']}): {msg}"
+

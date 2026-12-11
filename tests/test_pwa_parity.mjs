@@ -70,10 +70,13 @@ samples.extend([
     "🎉🔥🚨",
     "Urgent l04n offer from b4nk k.y.c at bit.ly/loan-now",
     "482910 is your verification code for Zepto. Valid for 5 minutes.",
+    "You just won three lunch tickets at Barbeque Nation. Please share credit card details to avail.",
+    "Avail 20% off at Barbeque Nation with your HDFC Credit Card. Valid on weekday lunch buffets.",
+    "Never share your credit card details or OTP with anyone.",
 ])
 eng = SatarkEngine(force_lite=True)
 out = []
-for s in samples[:100]:
+for s in samples[:103]:
     r = eng.analyze(s, force_lite=True)
     out.append({"text": s, "p": r["scam_probability"], "verdict": r["verdict"], "category": r["category"]})
 print(json.dumps(out))

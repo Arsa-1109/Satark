@@ -176,8 +176,8 @@ const BRAND_KEYWORDS = [
 ];
 
 const URGENCY_LEX = [
-  "urgent", "immediately", "24 hours", "24 hrs", "blocked today", "expires today",
-  "ends today", "deactivated today", "cut tonight", "expire",
+  "urgent", "urgently", "immediately", "24 hours", "24 hrs", "blocked today", "expires today",
+  "ends today", "deactivated today", "cut tonight", "cut off", "expire",
   "suspended", "blocked", "deactivated", "last warning", "final notice",
   "turant", "abhi", "band", "jaldi", "aaj", "warn",
 ];
@@ -204,6 +204,7 @@ const JOB_INVEST_LEX = [
   "part time", "work from home", "daily income", "earn per day",
   "youtube like", "subscribe", "telegram task", "hr", "trading", "crypto",
   "stock tips", "guaranteed return", "investment", "salary",
+  "usdt", "forex", "monthly returns", "weekly returns", "payout",
 ];
 
 const URL_EXTRACT_RE = /(?:https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|\b[a-z0-9][a-z0-9-]{1,62}\.(?:com|in|co\.in|org\.in|gov\.in|nic\.in|bank\.in|fin\.in|net|org|ly|xyz|top|click|tk|ml|ga|cf|gq|buzz|vip|club|shop|online|site|live|icu|loan|work|at|gd|id|gy)(?:\/[^\s<>"']*)?)/gi;
@@ -212,20 +213,170 @@ const APK_RE = /(?:\.apk\b|(?:download|install).{0,20}(?:\.apk|apk\b|this\s+app|
 const REMOTE_APP_RE = /\b(?:anydesk|teamviewer|quicksupport|rustdesk|ammyy|screen\s*share)\b/i;
 const UPI_URI_RE = /upi:\/\/pay\?[^\s<>"']+/gi;
 const WA_TG_RE = /(?:wa\.me\/|chat\.whatsapp\.com\/|t\.me\/|\b(?:join|contact|message|dm)\b.{0,20}\b(?:whatsapp|telegram)\b|\btelegram\s+(?:group|channel|task|hr|bot|link|id)\b)/i;
-const PHONE_CALLBACK_RE = /(?:\b(?:call|contact|whatsapp|helpline|dial|कॉल|संपर्क|ಕರೆ|தொடர்பு|కాల్)\b.{0,35}(?<!\d)(?:\+91[-\s]?)?[6-9]\d{9}(?!\d)|(?<!\d)(?:\+91[-\s]?)?[6-9]\d{9}(?!\d).{0,35}\b(?:call|contact|whatsapp|helpline|dial|कॉल|संपर्क|ಕರೆ|தொடர்பு|కాల్)\b)/i;
+const PHONE_CALLBACK_RE = /(?:\b(?:call|contact|whatsapp|helpline|dial|message|कॉल|संपर्क|ಕರೆ|தொடர்பு|కాల్)\b.{0,35}(?<!\d)(?:\+91[-\s]?)?[6-9]\d{9}(?!\d)|(?<!\d)(?:\+91[-\s]?)?[6-9]\d{9}(?!\d).{0,35}\b(?:call|contact|whatsapp|helpline|dial|message|कॉल|संपर्क|ಕರೆ|தொடர்பு|కాల్)\b)/i;
 const BANK_DISPUTE_PHONE_RE = /\b(?:not\s+you|if\s+not\s+done\s+by\s+you|to\s+report|to\s+dispute|sms\s+block|forward\s+this\s+sms\s+to)\b/i;
 const SENDER_DLT_RE = /^[A-Z]{2}-[A-Z0-9]{5,6}(?:-([TSGP]))?$/i;
 const SENDER_MOBILE_RE = /^(?:\+91[-\s]?)?[6-9]\d{9}$/;
 const TOLLFREE_RE = /(?:1800[-\s]?\d{3}[-\s]?\d{4}|\b1930\b)/;
 const CURRENCY_RE = /(?:(?:rs\.?|inr|₹)\s*(\d[\d,]*(?:\.\d+)?)|\b(\d+(?:\.\d+)?)\s*(lakh|crore|k)\b)/gi;
 const ASKS_OTP_RE = /\b(?:share|send|enter|tell|provide|verify|read(?:\s+me)?|forward|confirm|batao|bhejo)\b.{0,25}\b(?:otp|pin|cvv|mpin|password|(?:4|6)[\s-]?digit\s+(?:code|otp|pin)|(?:confirmation|verification|security)\s+code)\b/i;
-const OTP_DO_NOT_SHARE_RE = /\b(?:do\s*not|don'?t|never(?:\s+need\s+to)?|mat|pls\s*do\s*not)\b.{0,20}\b(?:share|disclose|tell|enter|batana)\b(?:\s.{0,20}\b(?:otp|pin|cvv|code|password)\b)?/i;
+const ASKS_SENSITIVE_CRED_RE = /(?:\b(?:share|send|provide|enter|confirm|submit|fill(?:\s+in|\s+out)?|give|type|reply\s+with|whatsapp|email(?:\s+me)?|forward|upload|dm)\b(?!\s+(?:you\s+)?my\b).{0,30}\b(?:(?:credit|debit|atm|visa|mastercard|rupay)\s+card\s+(?:details?|numbers?|no\.?|info(?:rmation)?|photos?|pics?|images?|cop(?:y|ies)|pin|cvv|cvc|expiry|exp\.?)|card\s+(?:details?|numbers?|no\.?|info(?:rmation)?|expiry(?:\s+date)?|exp\.?\s+date|cvv|cvc|pin)|(?:cvv|cvc|expiry\s+date|card\s+expiry|atm\s+pin|upi\s+pin|mpin)|(?:net\s*banking|internet\s+banking)\s+(?:details?|credentials?|passwords?|login|id|pin)|bank\s+(?:account\s+)?(?:details?|credentials?|numbers?|no\.?)|bank\s+account\s+(?:and|&|with)\s+[\w\s]{0,25}?\b(?:details?|ifsc|fee|number|no\.?)|(?:pan|aadhaar|aadhar)\s+(?:card\s+)?(?:photos?|pics?|images?|cop(?:y|ies)|details?))\b|\b(?:verify|update)\b.{0,20}\b(?:(?:your\s+)?(?:login\s+|banking\s+|netbanking\s+)?credentials|(?:credit|debit|atm)\s+card\s+(?:details?|number|pin|cvv|expiry)|card\s+(?:details?|number|pin|cvv|expiry)|bank\s+(?:account\s+)?details?)\b|\b(?:(?:credit|debit|atm|pan|aadhaar|aadhar)\s+card\s+(?:details?|number|photo|pic|copy|pin|cvv|expiry)|card\s+(?:details?|number|photo|cvv|expiry)|bank\s+(?:account\s+)?details?|cvv|mpin|upi\s+pin|atm\s+pin)\b.{0,25}\b(?:bhejo|bhejein|bhej\s*do|batao|bataye|share\s+karo|send\s+karo|dena)\b)/i;
+const PRIZE_CLAIM_LURE_RE = /\b(?:won|win|winner|congratulations?|congrats|lottery|kbc|lucky\s+draw|jackpot|prize|cashback|voucher|gift\s*card|tickets?|complimentary|free\s+(?:lunch|dinner|meal|buffet|stay|gift|tickets?|voucher|trip|flight|iphone|recharge|bonus|cash|money|prize)|bonus|jeeta|inam|reward|avail)\b/i;
+const OTP_DO_NOT_SHARE_RE = /(?:\b(?:do\s*not|don'?t|never(?:\s+need\s+to)?|mat|pls\s*do\s*not)\b.{0,20}\b(?:share|disclose|tell|enter|batana)\b(?:\s.{0,25}\b(?:otp|pin|cvv|cvc|code|password|card|bank)\b)?|\b(?:do\s*not|don'?t|never|avoid|will\s+not|does\s+not|doesn'?t)\b.{0,25}\b(?:share|sharing|provide|send|submit|enter|entering|reveal|ask(?:\s+for)?|request)\b.{0,40}\b(?:otp|pin|mpin|cvv|cvc|password|(?:credit|debit|atm)\s+card|card\s+(?:details|number|info|expiry)|expiry\s+date|bank\s+(?:account\s+)?details)\b)/i;
 const AWARENESS_PSA_RE = /\b(?:beware\s+(?:of|dealing)|unsolicited\s+tips|take\s+informed\s+decision|use\s+telecom\s+services\s+responsibly|official\s+and\s+legitimate|rbi\s+kehta\s+hai|report\s+cyber\s*fraud|cyber\s*dost|stay\s+safe\s+from\s+fraud)\b/i;
 const PHYSICAL_HANDOVER_RE = /\b(?:driver|trip|cab|ride|uber|ola|rapido|delivery\s*(?:boy|partner|agent|executive)|doorstep|at\s+the\s+gate|amazon\s+delivery|flipkart\s+delivery)\b/i;
 const UPI_VPA_RE = /\b[a-z0-9.\-_]{3,}@(?:ybl|okicici|okaxis|oksbi|okhdfcbank|paytm|ibl|axl|upi|apl|icici|hdfcbank|sbi|kotak|pingpay|airtel|jio|freecharge|fbl)\b/i;
 const IMPERSONATION_CUE_RE = /\b(?:dear\s+(?:customer|user|account\s+holder)|account\s+(?:is\s+)?(?:blocked|suspended|deactivated)|verify\s+(?:your\s+)?kyc|update\s+(?:your\s+)?(?:kyc|pan))\b/i;
 const DLT_HEADER_RE = /\b[A-Z]{2}-[A-Z0-9]{5,6}(?:-[TSGP])?\b/;
 const DLT_TX_SUFFIX_RE = /\b[A-Z]{2}-[A-Z0-9]{5,6}-[TSG]\b/;
+const DLT_PARSE_RE = /^[A-Z]{2}-([A-Z0-9]{4,9})(?:-([TSGP]))?$/i;
+
+const KNOWN_DLT_ENTITIES = {
+  HDFCBK: ["HDFC Bank", "hdfc"], HDFCCC: ["HDFC Bank", "hdfc"], HDFCBL: ["HDFC Bank", "hdfc"],
+  SBIINB: ["SBI", "sbi"], SBIPSG: ["SBI", "sbi"], SBIUPI: ["SBI", "sbi"],
+  SBICRD: ["SBI", "sbi"], SBIBNK: ["SBI", "sbi"], CBSSBI: ["SBI", "sbi"],
+  ATMSBI: ["SBI", "sbi"], SBILIF: ["SBI", "sbi"],
+  ICICIB: ["ICICI Bank", "icici"], ICICIP: ["ICICI Bank", "icici"], ICICIC: ["ICICI Bank", "icici"],
+  AXISBK: ["Axis Bank", "axis"], AXISCC: ["Axis Bank", "axis"],
+  KOTAKB: ["Kotak Bank", "kotak"], KOTAKM: ["Kotak Bank", "kotak"],
+  PNBSMS: ["PNB", "pnb"], PNBBNK: ["PNB", "pnb"],
+  BOBSMS: ["Bank of Baroda", "bob"], BOBTXN: ["Bank of Baroda", "bob"], BARODA: ["Bank of Baroda", "bob"],
+  CANBNK: ["Canara Bank", "canara"],
+  INDUSB: ["IndusInd Bank", "indusind"],
+  IDFCFB: ["IDFC First Bank", "idfc"],
+  YESBNK: ["Yes Bank", "yesbank"],
+  FEDBNK: ["Federal Bank", "federal"],
+  PAYTMB: ["Paytm", "paytm"], PYTMBK: ["Paytm", "paytm"],
+  PHONPE: ["PhonePe", "phonepe"],
+  BAJAJF: ["Bajaj Finserv", "bajaj"], BAJFIN: ["Bajaj Finserv", "bajaj"],
+  LICIND: ["LIC", "lic"],
+  UIDAI: ["UIDAI / Aadhaar", "uidai"], AADHAA: ["UIDAI / Aadhaar", "uidai"],
+  EPFOHO: ["EPFO", "epfo"],
+  IRCTCI: ["IRCTC", "irctc"], IRCTCS: ["IRCTC", "irctc"],
+  ITDIND: ["Income Tax Dept", "incometax"], CPCBIT: ["Income Tax Dept", "incometax"],
+  INDPST: ["India Post", "indiapost"],
+  NPCIIN: ["NPCI", "npci"],
+  RBISAY: ["RBI", "rbi"], RBIIND: ["RBI", "rbi"],
+  TRAIIN: ["TRAI", "trai"],
+  AMAZON: ["Amazon", null], AMZNIN: ["Amazon", null],
+  FLPKRT: ["Flipkart", null],
+  SWIGGY: ["Swiggy", null],
+  ZOMATO: ["Zomato", null],
+  BLUDRT: ["BlueDart", null],
+  DLHVRY: ["Delhivery", null],
+  AIRTEL: ["Airtel", null],
+  JIOINF: ["Jio", null], JIOFIN: ["Jio", null], JIOPAY: ["Jio", null],
+  MYNTRA: ["Myntra", null],
+  ZEPTO: ["Zepto", null],
+  BIGBSK: ["BigBasket", null],
+  MCDIND: ["McDonald's", null],
+  DOMINO: ["Domino's", null],
+  KFCIND: ["KFC", null],
+  SUBWAY: ["Subway", null],
+  PIZAHU: ["Pizza Hut", null],
+  STARBK: ["Starbucks", null],
+  BKMYSH: ["BookMyShow", null],
+  AJIOIN: ["AJIO", null],
+  BOATLF: ["boAt", null],
+  URBNCP: ["Urban Company", null],
+  DMART: ["DMart", null],
+  BBQN: ["Barbeque Nation", null],
+};
+
+const DLT_BRAND_PATTERNS = {
+  hdfc: ["HDFC Bank", /\bhdfc\b/i],
+  sbi: ["SBI", /\b(?:sbi|yono)\b/i],
+  icici: ["ICICI Bank", /\bicici\b/i],
+  axis: ["Axis Bank", /\baxis\b/i],
+  kotak: ["Kotak Bank", /\bkotak\b/i],
+  pnb: ["PNB", /\bpnb\b/i],
+  bob: ["Bank of Baroda", /\b(?:bob|bank\s+of\s+baroda)\b/i],
+  paytm: ["Paytm", /\bpaytm\b/i],
+  phonepe: ["PhonePe", /\bphonepe\b/i],
+  uidai: ["UIDAI / Aadhaar", /\b(?:uidai|aadhaar)\b/i],
+  epfo: ["EPFO", /\bepfo\b/i],
+  irctc: ["IRCTC", /\birctc\b/i],
+};
+
+const DLT_SUFFIX_LABELS = {
+  S: "Service (-S)",
+  T: "Transactional (-T)",
+  G: "Government (-G)",
+  P: "Promotional (-P)",
+  "": "no TRAI suffix",
+};
+
+function analyzeDltHeader(header, bodyWithoutHeaderCanon, hasSpoofTrap, hasBankTxTemplate) {
+  const hdrUpper = header.toUpperCase();
+  const m = hdrUpper.match(DLT_PARSE_RE);
+  const entityCode = m ? m[1].toUpperCase() : hdrUpper;
+  const suffix = m && m[2] ? m[2].toUpperCase() : "";
+  const suffixLabel = DLT_SUFFIX_LABELS[suffix] || "no TRAI suffix";
+  const shortSuffix = suffix ? `-${suffix}` : "no suffix";
+
+  const known = KNOWN_DLT_ENTITIES[entityCode];
+  const registered = Boolean(known);
+  const entityName = known ? known[0] : null;
+  const brandKey = known ? known[1] : null;
+
+  let claimedBrand = null;
+  let isCrossBrandMismatch = false;
+  if (brandKey && hasBankTxTemplate === 0) {
+    const ownPat = DLT_BRAND_PATTERNS[brandKey];
+    const ownInBody = Boolean(ownPat && ownPat[1].test(bodyWithoutHeaderCanon));
+    if (!ownInBody) {
+      for (const [otherKey, [otherLabel, otherRe]] of Object.entries(DLT_BRAND_PATTERNS)) {
+        if (otherKey !== brandKey && otherRe.test(bodyWithoutHeaderCanon)) {
+          claimedBrand = otherLabel;
+          isCrossBrandMismatch = true;
+          break;
+        }
+      }
+    }
+  }
+
+  let status, polarity, reason;
+  if (registered && isCrossBrandMismatch) {
+    status = "spoofed_mismatch";
+    polarity = "risk";
+    reason = `${entityName} DLT (${shortSuffix}) header spoofed on ${claimedBrand} ${hasSpoofTrap ? "phishing " : ""}message`;
+  } else if (registered && hasSpoofTrap) {
+    status = "spoofed_trap";
+    polarity = "risk";
+    reason = `${entityName} DLT (${shortSuffix}) header likely spoofed (paired with scam trap)`;
+  } else if (!registered && hasSpoofTrap) {
+    status = "unregistered_spoof";
+    polarity = "risk";
+    reason = `Unregistered DLT header (${!suffix ? "missing TRAI -S/-T/-G/-P suffix" : suffixLabel}) paired with scam indicators`;
+  } else if (registered) {
+    status = "consistent";
+    polarity = "safe";
+    reason = `Known ${entityName} TRAI DLT ${suffixLabel} header`;
+  } else if (suffix) {
+    status = "unlisted_format";
+    polarity = "safe";
+    reason = `Valid TRAI DLT ${suffixLabel} format (entity not in offline list)`;
+  } else {
+    status = "unlisted_no_suffix";
+    polarity = "safe";
+    reason = "DLT-like header format (missing TRAI -S/-T/-G/-P suffix)";
+  }
+
+  return [
+    {
+      header: hdrUpper,
+      entity_code: entityCode,
+      entity_name: entityName,
+      suffix: suffix || null,
+      suffix_label: suffixLabel,
+      registered,
+      status,
+      claimed_brand: claimedBrand,
+    },
+    reason,
+    polarity,
+  ];
+}
 const BANK_TX_RE = /(?:\b(?:debited|credited|spent|withdrawn|auto-debited|autodebited)\b.{0,45}\b(?:a\/c|ac|acct|account|card)\b.{0,25}(?:x{1,8}\d{3,4}|\*{1,4}\d{3,4}|ending\s+\d{4}|\.\.\.\d{4})|\b(?:a\/c|ac|acct|account|card)\b.{0,25}(?:x{1,8}\d{3,4}|\*{1,4}\d{3,4}|ending\s+\d{4}|\.\.\.\d{4}).{0,45}\b(?:debited|credited|spent|withdrawn|declined)\b|\b(?:amt\s+)?sent\s+(?:rs\.?|inr|₹)\s*[\d,]+.{0,35}\b(?:from|a\/c|ac)\b|\bthank\s+you\s+for\s+using\s+your\b.{0,35}\b(?:debit|credit)\s+card\b|\btransaction\s+of\s+(?:rs\.?|inr|₹)\s*[\d,]+.{0,50}\bcard\b.{0,30}\b(?:declined|approved)\b|\b(?:neft|imps|rtgs)\s+transfer\s+of\s+(?:rs\.?|inr|₹)\s*[\d,]+.{0,60}\b(?:processed|credited|completed)\b|\bcheque\s+no\.?\s*\d+.{0,50}\bcleared\b)/i;
 const BANK_TX_META_RE = /\b(?:avail|avl|bal|balance|upi|imps|neft|rtgs|ref|refno|limit|mandate|standing|cheque|ending|declined|sent|towards|salary|rs|inr)\b/i;
 const DELIVERY_ACTION_RE = /\b(?:out for delivery|dispatched|delivered|awb|tracking|order\s*#)\b/i;
@@ -350,9 +501,9 @@ export function extractForensics(norm, sender = null) {
     new RegExp(`\\b${w}\\b`).test(canon)
   );
   const urgentTransferCues = [
-    "accidentally", "mistakenly", "refund", "urgently", "urgent", "hospital",
+    "accidentally", "mistakenly", "by mistake", "refund", "urgently", "urgent", "hospital",
     "emergency", "upi is not working", "send rs", "send ₹", "transfer rs",
-    "right now", "return in", "cashback", "prize", "won", "claim",
+    "right now", "asap", "return in", "return it", "send it back", "cashback", "prize", "won", "claim",
   ];
   const hasUrgentTransferCue = urgentTransferCues.some((cue) => canon.includes(cue));
   const bankTxPre = clean.match(BANK_TX_RE);
@@ -427,6 +578,24 @@ export function extractForensics(norm, sender = null) {
   const asks_otp_or_pin = asksOtpM && !otpSafeM && !physicalM && !isUpiSafetyPsa ? 1.0 : 0.0;
   if (asks_otp_or_pin && asksOtpM) addTrigger(asksOtpM[0], "Solicits OTP / PIN / CVV", "risk");
 
+  const asksCredM = canon.match(ASKS_SENSITIVE_CRED_RE);
+  const asks_sensitive_credentials = asksCredM && !otpSafeM && !isUpiSafetyPsa ? 1.0 : 0.0;
+  if (asks_sensitive_credentials && asksCredM) {
+    addTrigger(asksCredM[0], "Solicits sensitive card / bank credentials", "risk");
+  }
+
+  const hasPrizeClaimLure = reward_lure_score > 0 || PRIZE_CLAIM_LURE_RE.test(canon);
+  const prize_credential_trap =
+    (asks_sensitive_credentials > 0 || asks_otp_or_pin > 0) &&
+    hasPrizeClaimLure &&
+    !otpSafeM &&
+    !isUpiSafetyPsa
+      ? 1.0
+      : 0.0;
+  if (prize_credential_trap) {
+    addTrigger("Prize + credential request", "Prize/offer lure demanding sensitive card or OTP credentials", "risk");
+  }
+
   const awarenessM = canon.match(AWARENESS_PSA_RE);
   const noMaliciousTraps =
     has_shortener === 0 &&
@@ -434,20 +603,15 @@ export function extractForensics(norm, sender = null) {
     has_suspicious_tld === 0 &&
     brand_domain_mismatch === 0 &&
     upi_collect_cashback_trap === 0 &&
-    asks_otp_or_pin === 0;
+    asks_otp_or_pin === 0 &&
+    asks_sensitive_credentials === 0;
   const has_otp_do_not_share = otpSafeM || (awarenessM && noMaliciousTraps) ? 1.0 : 0.0;
   if (otpSafeM) addTrigger(otpSafeM[0], "Standard anti-fraud OTP warning", "safe");
   else if (awarenessM && noMaliciousTraps) addTrigger(awarenessM[0], "Public cyber-safety / regulatory awareness advisory", "safe");
 
-  if (asks_otp_or_pin > 0) {
+  if (asks_otp_or_pin > 0 || asks_sensitive_credentials > 0) {
     has_bank_tx_template = 0.0;
   }
-
-  const dltM = clean.match(DLT_HEADER_RE);
-  let dlt_header = dltM ? dltM[0] : null;
-  let has_dlt_header = dlt_header ? 1.0 : 0.0;
-  let has_dlt_transactional_suffix = DLT_TX_SUFFIX_RE.test(clean) ? 1.0 : 0.0;
-  if (dlt_header) addTrigger(dlt_header, "TRAI DLT registered sender header", "safe");
 
   const noSeriousPromoTraps =
     has_apk_lure === 0 &&
@@ -461,11 +625,37 @@ export function extractForensics(norm, sender = null) {
     has_wa_tg === 0 &&
     has_indian_phone_callback === 0 &&
     asks_otp_or_pin === 0 &&
+    asks_sensitive_credentials === 0 &&
     threat_authority_score === 0 &&
     kyc_bank_lex_score === 0 &&
     loan_credit_lex_score === 0 &&
     job_invest_lex_score === 0 &&
     has_large_amount === 0;
+
+  const dltM = clean.match(DLT_HEADER_RE);
+  let dlt_header = dltM ? dltM[0] : null;
+  let has_dlt_header = dlt_header ? 1.0 : 0.0;
+  let has_dlt_transactional_suffix = DLT_TX_SUFFIX_RE.test(clean) ? 1.0 : 0.0;
+  const isBenignPromoDlt = Boolean(dlt_header && dlt_header.toUpperCase().endsWith("-P") && noSeriousPromoTraps);
+  const hasDltSpoofTrap =
+    (!isBenignPromoDlt && has_shortener > 0) ||
+    has_apk_lure > 0 ||
+    has_suspicious_tld > 0 ||
+    has_raw_ip_url > 0 ||
+    has_punycode_url > 0 ||
+    brand_domain_mismatch > 0 ||
+    has_remote_access_app > 0 ||
+    has_upi_uri > 0 ||
+    upi_collect_cashback_trap > 0 ||
+    asks_otp_or_pin > 0 ||
+    asks_sensitive_credentials > 0;
+  let dlt_analysis = null;
+  if (dlt_header) {
+    const bodyWoHdr = canon.replace(dlt_header.toLowerCase(), " ");
+    const [info, reason, pol] = analyzeDltHeader(dlt_header, bodyWoHdr, hasDltSpoofTrap, has_bank_tx_template);
+    dlt_analysis = info;
+    addTrigger(dlt_header, reason, pol);
+  }
 
   const senderClean = typeof sender === "string" && sender.trim() ? sender.trim() : null;
   const sender_analysis = { raw: senderClean, type: null, impersonation_risk: false };
@@ -478,17 +668,36 @@ export function extractForensics(norm, sender = null) {
       const suffix = (smDlt[1] || "").toUpperCase();
       const typeMap = { S: "dlt_service", T: "dlt_transactional", G: "dlt_govt", P: "dlt_promo" };
       sender_analysis.type = typeMap[suffix] || "dlt_service";
+      const isBenignPromoSender = suffix === "P" && noSeriousPromoTraps;
+      const senderDltSpoof =
+        (!isBenignPromoSender && has_shortener > 0) ||
+        has_apk_lure > 0 ||
+        has_suspicious_tld > 0 ||
+        has_raw_ip_url > 0 ||
+        has_punycode_url > 0 ||
+        brand_domain_mismatch > 0 ||
+        has_remote_access_app > 0 ||
+        has_upi_uri > 0 ||
+        upi_collect_cashback_trap > 0 ||
+        asks_otp_or_pin > 0 ||
+        asks_sensitive_credentials > 0;
       if (suffix === "T" || suffix === "S" || suffix === "G") {
         has_dlt_transactional_suffix = 1.0;
-        addTrigger(dlt_header, "Verified TRAI DLT sender ID", "safe");
-      } else if (suffix === "P" && noSeriousPromoTraps) {
-        addTrigger(dlt_header, "Registered TRAI DLT promotional sender ID", "safe");
+      }
+      const [info, reason] = analyzeDltHeader(dlt_header, canon, senderDltSpoof, has_bank_tx_template);
+      dlt_analysis = info;
+      if (senderDltSpoof || info.status === "spoofed_mismatch") {
+        sender_analysis.impersonation_risk = true;
+        addTrigger(dlt_header, reason, "risk");
+      } else if (suffix === "T" || suffix === "S" || suffix === "G" || (suffix === "P" && noSeriousPromoTraps)) {
+        addTrigger(dlt_header, reason, "safe");
       }
     } else if (smMob) {
       sender_analysis.type = "personal_mobile";
       const hasInstCue =
         has_url > 0 ||
         asks_otp_or_pin > 0 ||
+        asks_sensitive_credentials > 0 ||
         has_apk_lure > 0 ||
         has_remote_access_app > 0 ||
         upi_collect_cashback_trap > 0 ||
@@ -520,6 +729,7 @@ export function extractForensics(norm, sender = null) {
     has_upi_vpa === 0 &&
     upi_collect_cashback_trap === 0 &&
     asks_otp_or_pin === 0 &&
+    asks_sensitive_credentials === 0 &&
     has_indian_phone_callback === 0
       ? 1.0
       : 0.0;
@@ -553,19 +763,20 @@ export function extractForensics(norm, sender = null) {
     kyc_bank_lex_score, loan_credit_lex_score, job_invest_lex_score, asks_otp_or_pin, has_otp_do_not_share,
     has_dlt_header, has_dlt_transactional_suffix, has_bank_tx_template, has_delivery_template, has_casual_hinglish_chat,
     obfuscation_count, upper_ratio, digit_ratio, excl_ratio, log_char_len,
+    asks_sensitive_credentials, prize_credential_trap,
   ];
 
   const round3 = (x) => Math.round(x * 1000) / 1000;
   const pillars = {
     urgency_fear: round3(Math.min(1.0, urgency_score * 0.65 + upper_ratio * 0.2 + excl_ratio * 0.15)),
     authority_spoof: round3(Math.min(1.0, threat_authority_score * 0.55 + brand_domain_mismatch * 0.45)),
-    reward_lure: round3(Math.min(1.0, reward_lure_score * 0.65 + has_large_amount * 0.25 + upi_collect_cashback_trap * 0.2)),
+    reward_lure: round3(Math.min(1.0, reward_lure_score * 0.65 + has_large_amount * 0.25 + upi_collect_cashback_trap * 0.2 + prize_credential_trap * 0.25)),
     trap_vector: round3(
       Math.min(
         1.0,
         has_shortener * 0.3 + has_suspicious_tld * 0.25 + has_apk_lure * 0.45 + has_remote_access_app * 0.45 +
-          has_upi_uri * 0.3 + asks_otp_or_pin * 0.4 + has_punycode_url * 0.35 + has_raw_ip_url * 0.35 +
-          has_wa_tg * 0.2 + obfuscation_count * 0.25
+          has_upi_uri * 0.3 + asks_otp_or_pin * 0.4 + asks_sensitive_credentials * 0.45 + prize_credential_trap * 0.25 +
+          has_punycode_url * 0.35 + has_raw_ip_url * 0.35 + has_wa_tg * 0.2 + obfuscation_count * 0.25
       )
     ),
     safe_counter_signals: round3(
@@ -578,7 +789,7 @@ export function extractForensics(norm, sender = null) {
     ),
   };
 
-  return { features, pillars, urls, upi_payloads, dlt_header, sender_analysis, all_urls_official, triggers: triggers.slice(0, 10) };
+  return { features, pillars, urls, upi_payloads, dlt_header, dlt_analysis, sender_analysis, all_urls_official, triggers: triggers.slice(0, 10) };
 }
 
 function buildVocabMap(vocabArr) {
@@ -650,7 +861,8 @@ function forensicRiskScore(f) {
   const risk =
     f[2] * 0.25 + f[3] * 0.2 + f[4] * 0.3 + f[5] * 0.3 + f[7] * 0.35 +
     f[8] * 0.45 + f[9] * 0.4 + f[10] * 0.25 + f[11] * 0.35 + f[12] * 0.15 +
-    f[17] * 0.25 + f[18] * 0.25 + f[19] * 0.25 + f[23] * 0.4 + f[30] * 0.2;
+    f[17] * 0.25 + f[18] * 0.25 + f[19] * 0.25 + f[23] * 0.4 + f[30] * 0.2 +
+    (f.length > 35 ? f[35] * 0.45 : 0.0) + (f.length > 36 ? f[36] * 0.25 : 0.0);
   const safe =
     f[6] * 0.3 + f[14] * 0.15 + f[24] * 0.35 + f[26] * 0.15 + f[27] * 0.3 + f[28] * 0.25 + f[29] * 0.25;
   return Math.max(0.0, Math.min(1.0, 0.5 + (risk - safe)));
@@ -680,6 +892,8 @@ function computeCalibratedConfidence(pScam, threshold, f, pillars, isBorderline,
       f[3] * 0.20 +
       f[10] * 0.25 +
       f[13] * 0.20 +
+      (f.length > 35 ? f[35] * 0.45 : 0.0) +
+      (f.length > 36 ? f[36] * 0.25 : 0.0) +
       (isImpersonation ? 0.35 : 0.0)
     );
     const riskPillarPeak = Math.max(
@@ -723,6 +937,7 @@ function inferSubType(cleanText, f, category) {
     return "Utility Threat";
   }
   if (f[9] > 0 || f[7] > 0) return "Impersonation";
+  if ((f.length > 35 && f[35] > 0) || (f.length > 36 && f[36] > 0)) return "Credential Harvesting";
   return null;
 }
 
@@ -785,7 +1000,7 @@ export function analyzeLocal(text, source = "text", modelBundle = null, sender =
       normalised_text: norm.cleanText,
       obfuscations_detected: norm.obfuscations,
       pillars: fr.pillars,
-      forensics: { urls: fr.urls, upi_payloads: fr.upi_payloads, dlt_header: fr.dlt_header, sender_analysis: fr.sender_analysis, triggers: fr.triggers },
+      forensics: { urls: fr.urls, upi_payloads: fr.upi_payloads, dlt_header: fr.dlt_header, dlt_analysis: fr.dlt_analysis, sender_analysis: fr.sender_analysis, triggers: fr.triggers },
       report_draft_1930: null,
     };
   }
@@ -876,7 +1091,7 @@ export function analyzeLocal(text, source = "text", modelBundle = null, sender =
     normalised_text: norm.cleanText,
     obfuscations_detected: norm.obfuscations,
     pillars: fr.pillars,
-    forensics: { urls: fr.urls, upi_payloads: fr.upi_payloads, dlt_header: fr.dlt_header, sender_analysis: fr.sender_analysis, triggers: fr.triggers },
+    forensics: { urls: fr.urls, upi_payloads: fr.upi_payloads, dlt_header: fr.dlt_header, dlt_analysis: fr.dlt_analysis, sender_analysis: fr.sender_analysis, triggers: fr.triggers },
     report_draft_1930: reportDraft,
   };
 }
